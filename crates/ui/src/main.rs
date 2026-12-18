@@ -83,7 +83,6 @@ enum NavTarget {
     Upcoming,
     Project(String),
     Label(String),
-    Settings,
 }
 
 impl NavTarget {
@@ -91,8 +90,7 @@ impl NavTarget {
         match (self, view) {
             (NavTarget::Inbox, View::Inbox)
             | (NavTarget::Today, View::Today)
-            | (NavTarget::Upcoming, View::Upcoming)
-            | (NavTarget::Settings, View::Settings) => true,
+            | (NavTarget::Upcoming, View::Upcoming) => true,
             (NavTarget::Project(a), View::Project(b)) => a == b,
             (NavTarget::Label(a), View::Label(b)) => a == b,
             _ => false,
@@ -106,7 +104,6 @@ impl NavTarget {
             NavTarget::Upcoming => View::Upcoming,
             NavTarget::Project(id) => View::Project(id.clone()),
             NavTarget::Label(id) => View::Label(id.clone()),
-            NavTarget::Settings => View::Settings,
         }
     }
 }
@@ -252,9 +249,8 @@ impl App {
         let mut active = None;
         let targets = vec![
             (self.state.tr("Inbox"), "mail-folder-inbox-symbolic", NavTarget::Inbox),
-            (self.state.tr("Today"), "x-office-calendar-symbolic", NavTarget::Today),
+            (self.state.tr("Today"), "task-due-symbolic", NavTarget::Today),
             (self.state.tr("Scheduled"), "office-calendar-symbolic", NavTarget::Upcoming),
-            (self.state.tr("Settings"), "emblem-system-symbolic", NavTarget::Settings),
         ];
         for (label, icon, target) in targets {
             let entity =
@@ -306,7 +302,7 @@ impl App {
         }
         if let Some(id) = active {
             model.activate(id);
-        } else {
+        } else if !matches!(self.state.view, View::Settings) {
             model.activate_position(0);
         }
         self.nav_model = model;
