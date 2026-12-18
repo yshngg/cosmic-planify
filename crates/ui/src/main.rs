@@ -41,8 +41,7 @@ impl menu::Action for AppMenuAction {
             Self::NewTask => Message::NewTask,
             Self::NewProject => Message::ToggleProjectForm,
             Self::NewLabel => Message::ToggleLabelForm,
-            Self::Import => Message::OpenImport,
-            Self::Export => Message::OpenExport,
+            Self::Import | Self::Export => Message::OpenTransfer,
             Self::Settings => Message::Shortcut(Shortcut::OpenSettings),
             Self::Inbox => Message::Navigate(View::Inbox),
             Self::Today => Message::Navigate(View::Today),
@@ -222,8 +221,7 @@ enum Message {
     AttachmentError(String),
     OpenAttachment(String),
     ToggleTransferForm,
-    OpenImport,
-    OpenExport,
+    OpenTransfer,
     TransferPath(String),
     TransferFormatCycle,
     RunExport,
@@ -1073,25 +1071,11 @@ impl cosmic::Application for App {
             }
             Message::ToggleTransferForm => {
                 self.state.show_transfer_form = !self.state.show_transfer_form;
-                if self.state.show_transfer_form {
-                    self.state.transfer_intent = TransferIntent::Both;
-                }
                 self.state.show_project_form = false;
                 self.state.show_label_form = false;
             }
-            Message::OpenImport => {
+            Message::OpenTransfer => {
                 self.state.show_transfer_form = true;
-                self.state.transfer_intent = TransferIntent::Import;
-                self.state.show_project_form = false;
-                self.state.show_section_form = false;
-                self.state.show_label_form = false;
-                self.state.show_project_manager = false;
-                self.state.show_label_manager = false;
-                self.state.show_completed_manager = false;
-            }
-            Message::OpenExport => {
-                self.state.show_transfer_form = true;
-                self.state.transfer_intent = TransferIntent::Export;
                 self.state.show_project_form = false;
                 self.state.show_section_form = false;
                 self.state.show_label_form = false;
