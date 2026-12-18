@@ -1,0 +1,11 @@
+/target
+**/*.rs.bk
+*.db
+*.db-shm
+*.db-wal
+.flatpak-builder
+build-dir
+repo
+flatpak-build
+.idea
+.vscode

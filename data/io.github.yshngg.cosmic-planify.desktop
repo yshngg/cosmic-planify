@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Cosmic Planify
+Comment=Organize tasks and projects locally on COSMIC
+Categories=Utility;Office;ProjectManagement;Calendar;
+Exec=cosmic-planify %u
+Icon=io.github.yshngg.cosmic-planify
+Terminal=false
+Type=Application
+StartupNotify=true
+X-GNOME-UsesNotifications=true
+Keywords=task;tasks;todo;project;projects;reminder;reminders;calendar;cosmic;

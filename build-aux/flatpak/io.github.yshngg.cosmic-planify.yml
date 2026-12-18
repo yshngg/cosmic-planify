@@ -1,0 +1,35 @@
+app-id: io.github.yshngg.cosmic-planify
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: cosmic-planify
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --talk-name=org.freedesktop.Notifications
+modules:
+  - name: cosmic-planify
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/cosmic-planify/cargo
+    build-commands:
+      - cargo build --release --offline --locked --workspace
+      - install -Dm755 target/release/cosmic-planify /app/bin/cosmic-planify
+      - install -Dm755 target/release/cosmic-planify-cli /app/bin/cosmic-planify-cli
+      - install -Dm644 data/io.github.yshngg.cosmic-planify.desktop /app/share/applications/io.github.yshngg.cosmic-planify.desktop
+      - install -Dm644 data/io.github.yshngg.cosmic-planify.metainfo.xml /app/share/metainfo/io.github.yshngg.cosmic-planify.metainfo.xml
+      - install -Dm644 data/icons/hicolor/scalable/apps/io.github.yshngg.cosmic-planify.svg /app/share/icons/hicolor/scalable/apps/io.github.yshngg.cosmic-planify.svg
+      - install -Dm644 LICENSE /app/share/licenses/io.github.yshngg.cosmic-planify/LICENSE
+      - mkdir -p /app/share/cosmic-planify/po
+      - cp po/*.po /app/share/cosmic-planify/po/
+    sources:
+      - type: git
+        url: https://github.com/yshngg/cosmic-planify.git
+        tag: v0.1.0
+      - cargo-sources.json

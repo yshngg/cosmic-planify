@@ -1,0 +1,438 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: io.github.yshngg.cosmic-planify\n"
+"Report-Msgid-Bugs-To: https://github.com/yshngg/cosmic-planify/issues\n"
+"POT-Creation-Date: 2026-12-18 00:00+0000\n"
+"Last-Translator: Димко <Dymkovych@proton.me>\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: crates/ui/src/main.rs
+msgid "Projects"
+msgstr "Проєкти"
+
+#: crates/ui/src/main.rs
+msgid "Sections"
+msgstr "Розділи"
+
+#: crates/ui/src/main.rs
+msgid "Labels"
+msgstr "Мітки"
+
+#: crates/ui/src/main.rs
+msgid "Priority"
+msgstr "Пріоритет"
+
+#: crates/ui/src/main.rs
+msgid "Section"
+msgstr "Розділ"
+
+#: crates/ui/src/main.rs
+msgid "Description"
+msgstr "Опис"
+
+#: crates/ui/src/main.rs
+msgid "Scheduled"
+msgstr "Заплановане"
+
+#: crates/ui/src/main.rs
+msgid "Pin"
+msgstr "Закріпити"
+
+#: crates/ui/src/main.rs
+msgid "Inbox"
+msgstr "Вхідні"
+
+#: crates/ui/src/main.rs
+msgid "Today"
+msgstr "Сьогодні"
+
+#: crates/ui/src/main.rs
+msgid "Tomorrow"
+msgstr "Завтра"
+
+#: crates/ui/src/main.rs
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: crates/ui/src/main.rs
+msgid "Delete"
+msgstr "Видалити"
+
+#: crates/ui/src/main.rs
+msgid "Archive"
+msgstr "Архівувати"
+
+#: crates/ui/src/main.rs
+msgid "Add Task"
+msgstr "Додати завдання"
+
+#: crates/ui/src/main.rs
+msgid "Attachments"
+msgstr "Вкладення"
+
+#: crates/ui/src/main.rs
+msgid "Open"
+msgstr "Відкрити"
+
+#: crates/ui/src/main.rs
+msgid "None"
+msgstr "Немає"
+
+#: crates/ui/src/main.rs
+msgid "Next week"
+msgstr "Наступний тиждень"
+
+#: crates/ui/src/main.rs
+msgid "Save"
+msgstr "Зберегти"
+
+#: crates/ui/src/main.rs
+msgid "Search"
+msgstr "Пошук"
+
+#: crates/ui/src/main.rs
+msgid "Reminders"
+msgstr "Нагадування"
+
+#: crates/ui/src/main.rs
+msgid "Complete"
+msgstr "Завершити"
+
+#: crates/ui/src/main.rs
+msgid "Completed Tasks"
+msgstr "Виконані завдання"
+
+#: crates/ui/src/main.rs
+msgid "New Label"
+msgstr "Нова мітка"
+
+#: crates/ui/src/main.rs
+msgid "Edit Label"
+msgstr "Редагувати мітку"
+
+#: crates/ui/src/main.rs
+msgid "Archived"
+msgstr "Архівовано"
+
+#: crates/ui/src/main.rs
+msgid "Import"
+msgstr "Імпорт"
+
+#: crates/ui/src/main.rs
+msgid "General"
+msgstr "Загальне"
+
+#: crates/ui/src/main.rs
+msgid "Task Details"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Settings"
+msgstr "Налаштування"
+
+#: crates/ui/src/main.rs
+msgid "Sort by"
+msgstr "Сортувати за"
+
+#: crates/ui/src/main.rs
+msgid "Overdue"
+msgstr "Прострочено"
+
+#: crates/ui/src/main.rs
+msgid "New Project"
+msgstr "Новий проєкт"
+
+#: crates/ui/src/main.rs
+msgid "Edit Project"
+msgstr "Редагувати проєкт"
+
+#: crates/ui/src/main.rs
+msgid "Unpin"
+msgstr "Відкріпити"
+
+#: crates/ui/src/main.rs
+msgid "Add Subtask"
+msgstr "Додати підзавдання"
+
+#: crates/ui/src/main.rs
+msgid "Edit"
+msgstr "Редагувати"
+
+#: crates/ui/src/main.rs
+msgid "Project"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "This Week"
+msgstr "Цього тижня"
+
+#: crates/ui/src/main.rs
+msgid "Delete Label"
+msgstr "Видалити мітку"
+
+#: crates/ui/src/main.rs
+msgid "Delete Project"
+msgstr "Видалити проєкт"
+
+#: crates/ui/src/main.rs
+msgid "No completed tasks"
+msgstr "Немає виконаних завдань"
+
+#: crates/ui/src/main.rs
+msgid "New Task"
+msgstr "Нове завдання"
+
+#: crates/ui/src/main.rs
+msgid "Board"
+msgstr "Дошка"
+
+#: crates/ui/src/main.rs
+msgid "No labels"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Unarchive"
+msgstr "Розархівувати"
+
+#: crates/ui/src/main.rs
+msgctxt "shortcut window"
+msgid "Complete"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgctxt "shortcut window"
+msgid "Delete"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgctxt "shortcut window"
+msgid "Search"
+msgstr "Пошук"
+
+#: crates/ui/src/main.rs
+msgid "About"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Add"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Attachment path"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Choose File..."
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Choose a path, format, and action."
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Clear"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Clear Completed"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Clear due date"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Close"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Complete Selected"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Create"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Data"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Database"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Delete Selected"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Due"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Edit Task"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Export"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Favorite"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Import/Export"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Later"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "License"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Manage Completed"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Manage Labels"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Manage Projects"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Mark active"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Markdown supported"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Move down"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Move up"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "New section"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "No notes"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "No projects"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "No sections"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "No tasks"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Notes"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Notifications"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Offset minutes"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Open Import/Export"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Organization"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Parent project"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Pinned"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Preview"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Recurrence"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Reminder time (RFC 3339 or YYYY-MM-DD)"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Repeat until (YYYY-MM-DD)"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Restore"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Save the task to add subtasks and attachments"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Show completed"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Show desktop reminders"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Start view"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Subtasks"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Task"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Uncategorized"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Version"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Weekdays (mo,we,fr)"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Write notes in Markdown"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "selected"
+msgstr ""

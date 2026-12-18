@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.yshngg.cosmic-planify</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Cosmic Planify</name>
+  <summary>Local task and project management for COSMIC</summary>
+  <description>
+    <p>
+      Cosmic Planify is a native COSMIC desktop task manager focused on local,
+      offline organization. Keep projects, sections, labels, subtasks, notes,
+      due dates, reminders, and recurring tasks in a clean SQLite database.
+    </p>
+    <ul>
+      <li>Inbox, Today, Scheduled, and Completed task views</li>
+      <li>Projects with list and board layouts, sections, and labels</li>
+      <li>Subtasks, priorities, pinned tasks, attachments metadata, and recurring tasks</li>
+      <li>Desktop reminders with local notifications</li>
+      <li>Import and export with versioned JSON backups, CSV, and ICS</li>
+      <li>Command-line interface sharing the same local database</li>
+      <li>Native COSMIC interface built with libcosmic</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.yshngg.cosmic-planify.desktop</launchable>
+  <url type="homepage">https://github.com/yshngg/cosmic-planify</url>
+  <url type="bugtracker">https://github.com/yshngg/cosmic-planify/issues</url>
+  <url type="vcs-browser">https://github.com/yshngg/cosmic-planify</url>
+  <developer id="dev.yshngg">
+    <name>Yusheng</name>
+  </developer>
+  <branding>
+    <color type="primary" scheme_preference="light">#3584e4</color>
+    <color type="primary" scheme_preference="dark">#9141ac</color>
+  </branding>
+  <content_rating type="oars-1.1" />
+  <requires>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <releases>
+    <release version="0.1.0" date="2026-12-17">
+      <description>
+        <p>Initial local-only COSMIC release with task management, reminders, CLI, and JSON/CSV/ICS import and export.</p>
+      </description>
+    </release>
+  </releases>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/yshngg/cosmic-planify/v0.1.0/data/screenshots/main.png</image>
+      <caption>Task list with projects, labels, and due dates</caption>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <binary>cosmic-planify</binary>
+    <binary>cosmic-planify-cli</binary>
+  </provides>
+</component>
