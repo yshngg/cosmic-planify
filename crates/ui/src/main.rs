@@ -470,14 +470,12 @@ impl cosmic::Application for App {
         } else {
             elements.push(
                 widget::button::icon(widget::icon::from_name("system-search-symbolic"))
-                    .tooltip(self.state.tr("Search"))
                     .on_press(Message::ToggleSearch)
                     .into(),
             );
         }
         elements.push(
             widget::button::icon(widget::icon::from_name("list-add-symbolic"))
-                .tooltip(self.state.tr("Add Task"))
                 .on_press(Message::NewTask)
                 .into(),
         );
