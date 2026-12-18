@@ -9,6 +9,14 @@ use cosmic_planify_core::{
 use std::collections::BTreeSet;
 use std::path::Path;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum TransferIntent {
+    #[default]
+    Both,
+    Import,
+    Export,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TransferFormat {
     Json,
@@ -307,6 +315,7 @@ pub struct AppState {
     pub show_transfer_form: bool,
     pub transfer_path: String,
     pub transfer_format: TransferFormat,
+    pub transfer_intent: TransferIntent,
     notifications_enabled: bool,
     pub reminders: Vec<Reminder>,
     pub reminder_at_input: String,
@@ -364,6 +373,7 @@ impl AppState {
             show_transfer_form: false,
             transfer_path: String::new(),
             transfer_format: TransferFormat::Json,
+            transfer_intent: TransferIntent::Both,
             notifications_enabled: true,
             reminders: Vec::new(),
             reminder_at_input: String::new(),

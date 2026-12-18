@@ -12,7 +12,7 @@ use cosmic_planify_core::i18n::{Translator, load_system_translator};
 use cosmic_planify_core::markdown::{MarkdownBlock, parse_markdown};
 use cosmic_planify_core::{Priority, Result, Store};
 use cosmic_planify_ui::notifications::{DbusNotifier, process_due_reminders};
-use cosmic_planify_ui::state::{AppState, View, next_priority, next_recurrence};
+use cosmic_planify_ui::state::{AppState, TransferIntent, View, next_priority, next_recurrence};
 
 const TASK_MIME: &str = "application/x-cosmic-planify-task";
 
@@ -23,7 +23,8 @@ enum AppMenuAction {
     NewTask,
     NewProject,
     NewLabel,
-    ImportExport,
+    Import,
+    Export,
     Settings,
     Inbox,
     Today,
@@ -40,7 +41,8 @@ impl menu::Action for AppMenuAction {
             Self::NewTask => Message::NewTask,
             Self::NewProject => Message::ToggleProjectForm,
             Self::NewLabel => Message::ToggleLabelForm,
-            Self::ImportExport => Message::ToggleTransferForm,
+            Self::Import => Message::OpenImport,
+            Self::Export => Message::OpenExport,
             Self::Settings => Message::Shortcut(Shortcut::OpenSettings),
             Self::Inbox => Message::Navigate(View::Inbox),
             Self::Today => Message::Navigate(View::Today),
@@ -220,6 +222,8 @@ enum Message {
     AttachmentError(String),
     OpenAttachment(String),
     ToggleTransferForm,
+    OpenImport,
+    OpenExport,
     TransferPath(String),
     TransferFormatCycle,
     RunExport,
@@ -421,11 +425,8 @@ impl cosmic::Application for App {
                     ),
                     menu::Item::Button(self.state.tr("New Label"), None, AppMenuAction::NewLabel),
                     menu::Item::Divider,
-                    menu::Item::Button(
-                        self.state.tr("Import/Export"),
-                        None,
-                        AppMenuAction::ImportExport,
-                    ),
+                    menu::Item::Button(self.state.tr("Import"), None, AppMenuAction::Import),
+                    menu::Item::Button(self.state.tr("Export"), None, AppMenuAction::Export),
                     menu::Item::Divider,
                     menu::Item::Button(self.state.tr("Quit"), None, AppMenuAction::Quit),
                 ],
@@ -1074,8 +1075,31 @@ impl cosmic::Application for App {
             }
             Message::ToggleTransferForm => {
                 self.state.show_transfer_form = !self.state.show_transfer_form;
+                if self.state.show_transfer_form {
+                    self.state.transfer_intent = TransferIntent::Both;
+                }
                 self.state.show_project_form = false;
                 self.state.show_label_form = false;
+            }
+            Message::OpenImport => {
+                self.state.show_transfer_form = true;
+                self.state.transfer_intent = TransferIntent::Import;
+                self.state.show_project_form = false;
+                self.state.show_section_form = false;
+                self.state.show_label_form = false;
+                self.state.show_project_manager = false;
+                self.state.show_label_manager = false;
+                self.state.show_completed_manager = false;
+            }
+            Message::OpenExport => {
+                self.state.show_transfer_form = true;
+                self.state.transfer_intent = TransferIntent::Export;
+                self.state.show_project_form = false;
+                self.state.show_section_form = false;
+                self.state.show_label_form = false;
+                self.state.show_project_manager = false;
+                self.state.show_label_manager = false;
+                self.state.show_completed_manager = false;
             }
             Message::TransferPath(value) => {
                 if let Some(format) = cosmic_planify_ui::state::TransferFormat::from_path(&value) {
@@ -1655,21 +1679,39 @@ impl App {
             )
             .spacing(8)
             .width(Length::Fill);
-        widget::dialog()
-            .title(self.state.tr("Import/Export"))
+        let title = match self.state.transfer_intent {
+            TransferIntent::Both => self.state.tr("Import/Export"),
+            TransferIntent::Import => self.state.tr("Import"),
+            TransferIntent::Export => self.state.tr("Export"),
+        };
+        let dialog = widget::dialog()
+            .title(title)
             .body(self.state.tr("Choose a path, format, and action."))
             .control(controls)
             .tertiary_action(
                 widget::button::standard(self.state.tr("Cancel"))
                     .on_press(Message::ToggleTransferForm),
-            )
-            .secondary_action(
-                widget::button::standard(self.state.tr("Import")).on_press(Message::RunImport),
-            )
-            .primary_action(
-                widget::button::suggested(self.state.tr("Export")).on_press(Message::RunExport),
-            )
-            .into()
+            );
+        match self.state.transfer_intent {
+            TransferIntent::Import => dialog
+                .primary_action(
+                    widget::button::suggested(self.state.tr("Import")).on_press(Message::RunImport),
+                )
+                .into(),
+            TransferIntent::Export => dialog
+                .primary_action(
+                    widget::button::suggested(self.state.tr("Export")).on_press(Message::RunExport),
+                )
+                .into(),
+            TransferIntent::Both => dialog
+                .secondary_action(
+                    widget::button::standard(self.state.tr("Import")).on_press(Message::RunImport),
+                )
+                .primary_action(
+                    widget::button::suggested(self.state.tr("Export")).on_press(Message::RunExport),
+                )
+                .into(),
+        }
     }
 
     fn completed_manager_dialog(&self) -> Element<'_, Message> {
