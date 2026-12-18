@@ -442,3 +442,15 @@ msgstr ""
 #: crates/ui/src/main.rs
 msgid "selected"
 msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "File"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "Quit"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "View"
+msgstr ""

@@ -145,6 +145,10 @@ msgid "Favorite"
 msgstr ""
 
 #: crates/ui/src/main.rs
+msgid "File"
+msgstr ""
+
+#: crates/ui/src/main.rs
 msgid "General"
 msgstr ""
 
@@ -305,6 +309,10 @@ msgid "Projects"
 msgstr ""
 
 #: crates/ui/src/main.rs
+msgid "Quit"
+msgstr ""
+
+#: crates/ui/src/main.rs
 msgid "Recurrence"
 msgstr ""
 
@@ -406,6 +414,10 @@ msgstr ""
 
 #: crates/ui/src/main.rs
 msgid "Version"
+msgstr ""
+
+#: crates/ui/src/main.rs
+msgid "View"
 msgstr ""
 
 #: crates/ui/src/main.rs
