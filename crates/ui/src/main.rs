@@ -115,6 +115,7 @@ struct App {
     quick_add: String,
     description_content: widget::text_editor::Content<cosmic::Renderer>,
     calendar_model: widget::calendar::CalendarModel,
+    search_open: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -228,6 +229,7 @@ enum Message {
     RunImport,
     ToggleNotifications(bool),
     CycleStartView,
+    ToggleSearch,
     Shortcut(Shortcut),
     Navigate(View),
     Surface(cosmic::surface::Action<Message>),
@@ -397,6 +399,7 @@ impl cosmic::Application for App {
             quick_add: String::new(),
             description_content: widget::text_editor::Content::new(),
             calendar_model: widget::calendar::CalendarModel::now(),
+            search_open: false,
         };
         app.sync_nav();
         let task = app.update_title();
@@ -455,15 +458,30 @@ impl cosmic::Application for App {
     }
 
     fn header_end(&self) -> Vec<Element<'_, Self::Message>> {
-        vec![
-            widget::text_input::search_input(self.state.tr("Search"), &self.state.search)
-                .id(widget::Id::new("search"))
-                .on_input(Message::Search)
-                .on_clear(Message::Search(String::new()))
-                .width(Length::Fixed(220.0))
+        let mut elements: Vec<Element<'_, Self::Message>> = Vec::new();
+        if self.search_open {
+            elements.push(
+                widget::text_input::search_input(self.state.tr("Search"), &self.state.search)
+                    .id(widget::Id::new("search"))
+                    .on_input(Message::Search)
+                    .on_clear(Message::Search(String::new()))
+                    .width(Length::Fixed(220.0))
+                    .into(),
+            );
+        }
+        elements.push(
+            widget::button::icon(widget::icon::from_name("system-search-symbolic"))
+                .tooltip(self.state.tr("Search"))
+                .on_press(Message::ToggleSearch)
                 .into(),
-            widget::button::suggested(self.state.tr("Add Task")).on_press(Message::NewTask).into(),
-        ]
+        );
+        elements.push(
+            widget::button::icon(widget::icon::from_name("list-add-symbolic"))
+                .tooltip(self.state.tr("Add Task"))
+                .on_press(Message::NewTask)
+                .into(),
+        );
+        elements
     }
 
     fn context_drawer(&self) -> widget::ContextDrawer<'_, Self::Message> {
@@ -530,6 +548,14 @@ impl cosmic::Application for App {
             self.state.show_completed_manager = false;
             self.state.editing_project_id = None;
             self.state.editing_label_id = None;
+            return Task::none();
+        }
+        if self.search_open {
+            self.search_open = false;
+            let result = self.state.set_search(String::new());
+            if let Err(err) = result {
+                self.state.error = Some(err.to_string());
+            }
         }
         Task::none()
     }
@@ -1098,11 +1124,22 @@ impl cosmic::Application for App {
                     self.sync_nav();
                 }
             }
+            Message::ToggleSearch => {
+                if self.search_open {
+                    self.search_open = false;
+                    let result = self.state.set_search(String::new());
+                    self.apply(result);
+                } else {
+                    self.search_open = true;
+                    return widget::text_input::focus(widget::Id::new("search"));
+                }
+            }
             Message::Shortcut(shortcut) => match shortcut {
                 Shortcut::NewTask => {
                     return self.update(Message::NewTask);
                 }
                 Shortcut::FocusSearch => {
+                    self.search_open = true;
                     return widget::text_input::focus(widget::Id::new("search"));
                 }
                 Shortcut::OpenSettings => {
