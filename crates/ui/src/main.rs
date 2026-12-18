@@ -12,7 +12,7 @@ use cosmic_planify_core::i18n::{Translator, load_system_translator};
 use cosmic_planify_core::markdown::{MarkdownBlock, parse_markdown};
 use cosmic_planify_core::{Priority, Result, Store};
 use cosmic_planify_ui::notifications::{DbusNotifier, process_due_reminders};
-use cosmic_planify_ui::state::{AppState, TransferIntent, View, next_priority, next_recurrence};
+use cosmic_planify_ui::state::{AppState, View, next_priority, next_recurrence};
 
 const TASK_MIME: &str = "application/x-cosmic-planify-task";
 
@@ -1661,39 +1661,21 @@ impl App {
             )
             .spacing(8)
             .width(Length::Fill);
-        let title = match self.state.transfer_intent {
-            TransferIntent::Both => self.state.tr("Import/Export"),
-            TransferIntent::Import => self.state.tr("Import"),
-            TransferIntent::Export => self.state.tr("Export"),
-        };
-        let dialog = widget::dialog()
-            .title(title)
+        widget::dialog()
+            .title(self.state.tr("Import/Export"))
             .body(self.state.tr("Choose a path, format, and action."))
             .control(controls)
             .tertiary_action(
                 widget::button::standard(self.state.tr("Cancel"))
                     .on_press(Message::ToggleTransferForm),
-            );
-        match self.state.transfer_intent {
-            TransferIntent::Import => dialog
-                .primary_action(
-                    widget::button::suggested(self.state.tr("Import")).on_press(Message::RunImport),
-                )
-                .into(),
-            TransferIntent::Export => dialog
-                .primary_action(
-                    widget::button::suggested(self.state.tr("Export")).on_press(Message::RunExport),
-                )
-                .into(),
-            TransferIntent::Both => dialog
-                .secondary_action(
-                    widget::button::standard(self.state.tr("Import")).on_press(Message::RunImport),
-                )
-                .primary_action(
-                    widget::button::suggested(self.state.tr("Export")).on_press(Message::RunExport),
-                )
-                .into(),
-        }
+            )
+            .secondary_action(
+                widget::button::standard(self.state.tr("Import")).on_press(Message::RunImport),
+            )
+            .primary_action(
+                widget::button::suggested(self.state.tr("Export")).on_press(Message::RunExport),
+            )
+            .into()
     }
 
     fn completed_manager_dialog(&self) -> Element<'_, Message> {
