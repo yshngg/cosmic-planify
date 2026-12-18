@@ -237,6 +237,14 @@ enum Message {
     Tick,
 }
 
+fn header_icon_button(icon_name: &str, message: Message) -> Element<'static, Message> {
+    widget::button::custom(widget::icon::from_name(icon_name))
+        .on_press(message)
+        .padding(8)
+        .class(cosmic::theme::Button::Icon)
+        .into()
+}
+
 fn menu_button(label: String, message: Message) -> Element<'static, Message> {
     widget::button::text(label)
         .on_press(message)
@@ -466,17 +474,9 @@ impl cosmic::Application for App {
                     .into(),
             );
         } else {
-            elements.push(
-                widget::button::icon(widget::icon::from_name("system-search-symbolic"))
-                    .on_press(Message::ToggleSearch)
-                    .into(),
-            );
+            elements.push(header_icon_button("system-search-symbolic", Message::ToggleSearch));
         }
-        elements.push(
-            widget::button::icon(widget::icon::from_name("list-add-symbolic"))
-                .on_press(Message::NewTask)
-                .into(),
-        );
+        elements.push(header_icon_button("list-add-symbolic", Message::NewTask));
         elements
     }
 
