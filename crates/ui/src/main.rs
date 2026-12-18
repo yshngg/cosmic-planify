@@ -112,7 +112,6 @@ struct App {
     core: Core,
     state: AppState,
     nav_model: nav_bar::Model,
-    quick_add: String,
     description_content: widget::text_editor::Content<cosmic::Renderer>,
     calendar_model: widget::calendar::CalendarModel,
     search_open: bool,
@@ -129,8 +128,6 @@ enum Shortcut {
 #[derive(Debug, Clone)]
 enum Message {
     Search(String),
-    QuickAddChanged(String),
-    QuickAddSubmit,
     NewTask,
     EditTask(String),
     ToggleTask(String),
@@ -396,7 +393,6 @@ impl cosmic::Application for App {
             core,
             state,
             nav_model: nav_bar::Model::builder().build(),
-            quick_add: String::new(),
             description_content: widget::text_editor::Content::new(),
             calendar_model: widget::calendar::CalendarModel::now(),
             search_open: false,
@@ -586,19 +582,6 @@ impl cosmic::Application for App {
             Message::Search(value) => {
                 let result = self.state.set_search(value);
                 self.apply(result);
-            }
-            Message::QuickAddChanged(value) => {
-                self.quick_add = value;
-            }
-            Message::QuickAddSubmit => {
-                let content = self.quick_add.trim().to_string();
-                if !content.is_empty() {
-                    let result = self.state.add_task_quick(&content);
-                    if self.apply(result).is_some() {
-                        self.quick_add.clear();
-                    }
-                    self.sync_nav();
-                }
             }
             Message::NewTask => {
                 self.state.open_new_editor();
@@ -1258,21 +1241,6 @@ impl cosmic::Application for App {
         if matches!(self.state.view, View::Settings) {
             content = content.push(self.settings_view());
         } else {
-            let quick_add = widget::row::with_capacity(2)
-                .push(
-                    widget::text_input::text_input(self.state.tr("Add Task"), &self.quick_add)
-                        .on_input(Message::QuickAddChanged)
-                        .on_submit(|_| Message::QuickAddSubmit)
-                        .width(Length::Fill),
-                )
-                .push(
-                    widget::button::suggested(self.state.tr("Add"))
-                        .on_press(Message::QuickAddSubmit),
-                )
-                .spacing(spacing)
-                .width(Length::Fill);
-            content = content.push(quick_add);
-
             if self.state.selected_count() > 0 {
                 let selection_bar = widget::row::with_capacity(5)
                     .push(widget::text::body(format!(
