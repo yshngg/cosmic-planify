@@ -263,6 +263,7 @@ impl App {
                 active = Some(entity.id());
             }
         }
+        let mut custom_divider_pending = true;
         for project in &self.state.projects {
             let is_current = matches!(&self.state.view, View::Project(id) if id == &project.id);
             if project.is_inbox || (project.is_archived && !is_current) {
@@ -275,22 +276,30 @@ impl App {
                 project.name.clone()
             };
             let target = NavTarget::Project(project.id.clone());
-            let entity = model
+            let mut entity = model
                 .insert()
                 .text(text)
                 .icon(widget::icon::from_name("folder-symbolic"))
                 .data(target.clone());
+            if custom_divider_pending {
+                entity = entity.divider_above(true);
+                custom_divider_pending = false;
+            }
             if target.matches(&self.state.view) {
                 active = Some(entity.id());
             }
         }
         for label in &self.state.labels {
             let target = NavTarget::Label(label.id.clone());
-            let entity = model
+            let mut entity = model
                 .insert()
                 .text(label.name.clone())
                 .icon(widget::icon::from_name("insert-star-symbolic"))
                 .data(target.clone());
+            if custom_divider_pending {
+                entity = entity.divider_above(true);
+                custom_divider_pending = false;
+            }
             if target.matches(&self.state.view) {
                 active = Some(entity.id());
             }
