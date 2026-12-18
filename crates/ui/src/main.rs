@@ -1,4 +1,6 @@
 use std::borrow::Cow;
+use std::collections::HashMap;
+use std::sync::LazyLock;
 
 use chrono::{NaiveDate, Utc};
 use cosmic::app::{Core, Settings, Task};
@@ -13,6 +15,41 @@ use cosmic_planify_ui::notifications::{DbusNotifier, process_due_reminders};
 use cosmic_planify_ui::state::{AppState, View, next_priority, next_recurrence};
 
 const TASK_MIME: &str = "application/x-cosmic-planify-task";
+
+static MENU_ID: LazyLock<widget::Id> = LazyLock::new(|| widget::Id::new("cosmic-planify-menu"));
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum AppMenuAction {
+    NewTask,
+    NewProject,
+    NewLabel,
+    ImportExport,
+    Settings,
+    Inbox,
+    Today,
+    Scheduled,
+    Completed,
+    Quit,
+}
+
+impl menu::Action for AppMenuAction {
+    type Message = Message;
+
+    fn message(&self) -> Self::Message {
+        match self {
+            Self::NewTask => Message::NewTask,
+            Self::NewProject => Message::ToggleProjectForm,
+            Self::NewLabel => Message::ToggleLabelForm,
+            Self::ImportExport => Message::ToggleTransferForm,
+            Self::Settings => Message::Shortcut(Shortcut::OpenSettings),
+            Self::Inbox => Message::Navigate(View::Inbox),
+            Self::Today => Message::Navigate(View::Today),
+            Self::Scheduled => Message::Navigate(View::Upcoming),
+            Self::Completed => Message::Navigate(View::Completed),
+            Self::Quit => Message::Shortcut(Shortcut::Quit),
+        }
+    }
+}
 
 #[derive(Debug, Clone, Default)]
 struct TaskDragData(String);
@@ -44,7 +81,6 @@ enum NavTarget {
     Inbox,
     Today,
     Upcoming,
-    Completed,
     Project(String),
     Label(String),
     Settings,
@@ -56,7 +92,6 @@ impl NavTarget {
             (NavTarget::Inbox, View::Inbox)
             | (NavTarget::Today, View::Today)
             | (NavTarget::Upcoming, View::Upcoming)
-            | (NavTarget::Completed, View::Completed)
             | (NavTarget::Settings, View::Settings) => true,
             (NavTarget::Project(a), View::Project(b)) => a == b,
             (NavTarget::Label(a), View::Label(b)) => a == b,
@@ -69,7 +104,6 @@ impl NavTarget {
             NavTarget::Inbox => View::Inbox,
             NavTarget::Today => View::Today,
             NavTarget::Upcoming => View::Upcoming,
-            NavTarget::Completed => View::Completed,
             NavTarget::Project(id) => View::Project(id.clone()),
             NavTarget::Label(id) => View::Label(id.clone()),
             NavTarget::Settings => View::Settings,
@@ -198,6 +232,8 @@ enum Message {
     ToggleNotifications(bool),
     CycleStartView,
     Shortcut(Shortcut),
+    Navigate(View),
+    Surface(cosmic::surface::Action<Message>),
     Noop,
     Tick,
 }
@@ -215,10 +251,9 @@ impl App {
         let mut model = nav_bar::Model::builder().text_ellipsize_middle().build();
         let mut active = None;
         let targets = vec![
-            (self.state.tr("Inbox"), "mail-inbox-symbolic", NavTarget::Inbox),
+            (self.state.tr("Inbox"), "mail-folder-inbox-symbolic", NavTarget::Inbox),
             (self.state.tr("Today"), "x-office-calendar-symbolic", NavTarget::Today),
-            (self.state.tr("Scheduled"), "view-calendar-symbolic", NavTarget::Upcoming),
-            (self.state.tr("Completed Tasks"), "object-select-symbolic", NavTarget::Completed),
+            (self.state.tr("Scheduled"), "office-calendar-symbolic", NavTarget::Upcoming),
             (self.state.tr("Settings"), "emblem-system-symbolic", NavTarget::Settings),
         ];
         for (label, icon, target) in targets {
@@ -254,7 +289,7 @@ impl App {
             let entity = model
                 .insert()
                 .text(label.name.clone())
-                .icon(widget::icon::from_name("tag-symbolic"))
+                .icon(widget::icon::from_name("insert-star-symbolic"))
                 .data(target.clone());
             if target.matches(&self.state.view) {
                 active = Some(entity.id());
@@ -365,6 +400,65 @@ impl cosmic::Application for App {
 
     fn nav_model(&self) -> Option<&nav_bar::Model> {
         Some(&self.nav_model)
+    }
+
+    fn header_start(&self) -> Vec<Element<'_, Self::Message>> {
+        let key_binds: HashMap<menu::KeyBind, AppMenuAction> = HashMap::new();
+        let menus = vec![
+            (
+                self.state.tr("File"),
+                vec![
+                    menu::Item::Button(self.state.tr("New Task"), None, AppMenuAction::NewTask),
+                    menu::Item::Button(
+                        self.state.tr("New Project"),
+                        None,
+                        AppMenuAction::NewProject,
+                    ),
+                    menu::Item::Button(self.state.tr("New Label"), None, AppMenuAction::NewLabel),
+                    menu::Item::Divider,
+                    menu::Item::Button(
+                        self.state.tr("Import/Export"),
+                        None,
+                        AppMenuAction::ImportExport,
+                    ),
+                    menu::Item::Divider,
+                    menu::Item::Button(self.state.tr("Quit"), None, AppMenuAction::Quit),
+                ],
+            ),
+            (
+                self.state.tr("View"),
+                vec![
+                    menu::Item::Button(self.state.tr("Inbox"), None, AppMenuAction::Inbox),
+                    menu::Item::Button(self.state.tr("Today"), None, AppMenuAction::Today),
+                    menu::Item::Button(self.state.tr("Scheduled"), None, AppMenuAction::Scheduled),
+                    menu::Item::Button(
+                        self.state.tr("Completed Tasks"),
+                        None,
+                        AppMenuAction::Completed,
+                    ),
+                    menu::Item::Divider,
+                    menu::Item::Button(self.state.tr("Settings"), None, AppMenuAction::Settings),
+                ],
+            ),
+        ];
+        vec![
+            widget::responsive_menu_bar()
+                .item_width(menu::ItemWidth::Uniform(220))
+                .item_height(menu::ItemHeight::Dynamic(36))
+                .into_element(&self.core, &key_binds, MENU_ID.clone(), Message::Surface, menus),
+        ]
+    }
+
+    fn header_end(&self) -> Vec<Element<'_, Self::Message>> {
+        vec![
+            widget::text_input::search_input(self.state.tr("Search"), &self.state.search)
+                .id(widget::Id::new("search"))
+                .on_input(Message::Search)
+                .on_clear(Message::Search(String::new()))
+                .width(Length::Fixed(220.0))
+                .into(),
+            widget::button::suggested(self.state.tr("Add Task")).on_press(Message::NewTask).into(),
+        ]
     }
 
     fn context_drawer(&self) -> widget::ContextDrawer<'_, Self::Message> {
@@ -914,6 +1008,19 @@ impl cosmic::Application for App {
                     self.state.error = Some(err.to_string());
                 }
             }
+            Message::Navigate(view) => {
+                let result = self.state.set_view(view);
+                if self.apply(result).is_some() {
+                    self.state.close_editor();
+                    self.description_content = widget::text_editor::Content::new();
+                    self.set_show_context(false);
+                    self.sync_nav();
+                    return self.update_title();
+                }
+            }
+            Message::Surface(action) => {
+                return cosmic::task::message(cosmic::Action::Surface(action));
+            }
             Message::Noop => {}
             Message::SubtaskInput(value) => {
                 self.state.subtask_input = value;
@@ -1043,78 +1150,62 @@ impl cosmic::Application for App {
 
     fn view(&self) -> Element<'_, Self::Message> {
         let spacing = cosmic::theme::spacing().space_s;
-        let mut header = widget::row::with_capacity(7)
-            .push(widget::text::title2(self.active_title()).width(Length::Fill));
-        if matches!(self.state.view, View::Settings) {
-            header = header.push(
-                widget::button::standard(self.state.tr("Import/Export"))
-                    .on_press(Message::ToggleTransferForm),
-            );
-        } else {
-            header = header
-                .push(
-                    widget::text_input::search_input(self.state.tr("Search"), &self.state.search)
-                        .id(widget::Id::new("search"))
-                        .on_input(Message::Search)
-                        .on_clear(Message::Search(String::new()))
-                        .width(Length::Fixed(220.0)),
-                )
-                .push(
-                    widget::button::standard(self.state.tr("New Project"))
-                        .on_press(Message::ToggleProjectForm),
-                )
-                .push(
-                    widget::button::standard(self.state.tr("New Label"))
-                        .on_press(Message::ToggleLabelForm),
-                )
-                .push(
-                    widget::button::standard(self.state.tr("Import/Export"))
-                        .on_press(Message::ToggleTransferForm),
-                )
-                .push(
-                    widget::button::suggested(self.state.tr("Add Task")).on_press(Message::NewTask),
-                );
-        }
-        let header = match &self.state.view {
-            View::Project(id) => header
-                .push(
+        let mut view_actions: Vec<Element<'_, Message>> = Vec::new();
+        match &self.state.view {
+            View::Project(id) => {
+                view_actions.push(
                     widget::button::standard(self.state.tr("Edit Project"))
-                        .on_press(Message::EditProject(id.clone())),
-                )
-                .push(
+                        .on_press(Message::EditProject(id.clone()))
+                        .into(),
+                );
+                view_actions.push(
                     widget::button::standard(self.state.tr("Sections"))
-                        .on_press(Message::ToggleSectionForm),
-                )
-                .push(
+                        .on_press(Message::ToggleSectionForm)
+                        .into(),
+                );
+                view_actions.push(
                     widget::button::destructive(self.state.tr("Delete Project"))
-                        .on_press(Message::DeleteProject(id.clone())),
-                ),
-            View::Label(id) => header
-                .push(
+                        .on_press(Message::DeleteProject(id.clone()))
+                        .into(),
+                );
+            }
+            View::Label(id) => {
+                view_actions.push(
                     widget::button::standard(self.state.tr("Edit Label"))
-                        .on_press(Message::EditLabel(id.clone())),
-                )
-                .push(
+                        .on_press(Message::EditLabel(id.clone()))
+                        .into(),
+                );
+                view_actions.push(
                     widget::button::destructive(self.state.tr("Delete Label"))
-                        .on_press(Message::DeleteLabel(id.clone())),
-                ),
-            View::Completed => header
-                .push(
+                        .on_press(Message::DeleteLabel(id.clone()))
+                        .into(),
+                );
+            }
+            View::Completed => {
+                view_actions.push(
                     widget::button::standard(self.state.tr("Manage Completed"))
-                        .on_press(Message::ToggleCompletedManager),
-                )
-                .push(
+                        .on_press(Message::ToggleCompletedManager)
+                        .into(),
+                );
+                view_actions.push(
                     widget::button::destructive(self.state.tr("Clear Completed"))
-                        .on_press(Message::ClearCompletedTasks),
-                ),
-            _ => header,
+                        .on_press(Message::ClearCompletedTasks)
+                        .into(),
+                );
+            }
+            _ => {}
         }
-        .spacing(spacing)
-        .align_y(Alignment::Center)
-        .width(Length::Fill);
 
         let mut content = widget::column::with_capacity(8);
-        content = content.push(header);
+        if !view_actions.is_empty() {
+            let mut action_row = widget::row::with_capacity(view_actions.len() + 1)
+                .push(widget::space::horizontal());
+            for action in view_actions {
+                action_row = action_row.push(action);
+            }
+            content = content
+                .push(action_row.spacing(spacing).align_y(Alignment::Center).width(Length::Fill));
+        }
 
         if let Some(error) = &self.state.error {
             content = content.push(
