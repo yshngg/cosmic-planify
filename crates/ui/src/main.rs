@@ -227,6 +227,7 @@ enum Message {
     ToggleNotifications(bool),
     CycleStartView,
     ToggleSearch,
+    CloseSearch,
     Shortcut(Shortcut),
     Navigate(View),
     Surface(cosmic::surface::Action<Message>),
@@ -460,17 +461,19 @@ impl cosmic::Application for App {
                 widget::text_input::search_input(self.state.tr("Search"), &self.state.search)
                     .id(widget::Id::new("search"))
                     .on_input(Message::Search)
-                    .on_clear(Message::Search(String::new()))
+                    .on_clear(Message::CloseSearch)
+                    .on_unfocus(Message::CloseSearch)
                     .width(Length::Fixed(220.0))
                     .into(),
             );
+        } else {
+            elements.push(
+                widget::button::icon(widget::icon::from_name("system-search-symbolic"))
+                    .tooltip(self.state.tr("Search"))
+                    .on_press(Message::ToggleSearch)
+                    .into(),
+            );
         }
-        elements.push(
-            widget::button::icon(widget::icon::from_name("system-search-symbolic"))
-                .tooltip(self.state.tr("Search"))
-                .on_press(Message::ToggleSearch)
-                .into(),
-        );
         elements.push(
             widget::button::icon(widget::icon::from_name("list-add-symbolic"))
                 .tooltip(self.state.tr("Add Task"))
@@ -1115,6 +1118,13 @@ impl cosmic::Application for App {
                 } else {
                     self.search_open = true;
                     return widget::text_input::focus(widget::Id::new("search"));
+                }
+            }
+            Message::CloseSearch => {
+                if self.search_open || !self.state.search.is_empty() {
+                    self.search_open = false;
+                    let result = self.state.set_search(String::new());
+                    self.apply(result);
                 }
             }
             Message::Shortcut(shortcut) => match shortcut {
